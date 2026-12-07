@@ -1,0 +1,303 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "e-MM — json2ubl-ts SimpleProducerReceiptInput",
+  "description": "e-Müstahsil Makbuzu girdisi (SimpleProducerReceiptInput). POST /v1/documents gövdesindeki `document` alanının şeması; documentType: MM. additionalProperties:false sunucuda uygulanır: tanınmayan alan (ör. yazım hatası) 400 DOCUMENT_INVALID ile reddedilir, issues[].field alanın yolunu verir. uuid Belgeniz API'de zorunludur.",
+  "$comment": "json2ubl-ts 5.3.1 tip tanımından (dist/index.d.ts, SimpleProducerReceiptInput) üretildi. Kaynak: https://github.com/rahat-fatura/json2ubl-ts",
+  "x-json2ubl-ts-version": "5.3.1",
+  "x-json2ubl-ts-type": "SimpleProducerReceiptInput",
+  "$ref": "#/definitions/SimpleProducerReceiptInput",
+  "definitions": {
+    "SimpleProducerReceiptInput": {
+      "type": "object",
+      "properties": {
+        "documentNumber": {
+          "type": "string",
+          "description": "Makbuz numarası — `^[A-Z0-9]{3}20\\d{2}\\d{9}$`. Oturum aşamasında BOŞ olabilir; numarayı gönderim anında seri motoru verir."
+        },
+        "uuid": {
+          "type": "string",
+          "description": "ETTN — verilmezse üretilir. Belgeniz API'de zorunludur: her belge için yeni bir UUID üretin."
+        },
+        "datetime": {
+          "type": "string",
+          "description": "Düzenleme tarihi+saati: `YYYY-MM-DDTHH:mm:ss`. Saat 27/27 prod belgede vardır — verilmezse \"şimdi\" alınır."
+        },
+        "deliveryDate": {
+          "type": "string",
+          "description": "Teslim tarihi — `YYYY-MM-DD`. Verilmezse DÜZENLEME TARİHİ kullanılır (27/27 prod belgede ikisi eşit). Eşitlik DAYATILMAZ: geriye dönük düzenlenen makbuzda teslim tarihi daha eski olabilir."
+        },
+        "currencyCode": {
+          "type": "string",
+          "description": "Para birimi — varsayılan `TRY`."
+        },
+        "exchangeRate": {
+          "type": "number",
+          "description": "Kur — TRY dışı belgede ZORUNLU (şematron `CurrencyCodeCheck`, 6 ondalık)."
+        },
+        "issuer": {
+          "type": "object",
+          "properties": {
+            "taxNumber": {
+              "type": "string",
+              "description": "Vergi kimlik numarası (10 hane VKN veya 11 hane TCKN) — zorunlu"
+            },
+            "name": {
+              "type": "string",
+              "description": "Firma adı veya kişi adı soyadı — zorunlu"
+            },
+            "taxOffice": {
+              "type": "string",
+              "description": "Vergi dairesi — VKN için zorunlu, TCKN için opsiyonel"
+            },
+            "address": {
+              "type": "string",
+              "description": "Adres — zorunlu"
+            },
+            "district": {
+              "type": "string",
+              "description": "İlçe — zorunlu"
+            },
+            "city": {
+              "type": "string",
+              "description": "İl — zorunlu"
+            },
+            "country": {
+              "type": "string",
+              "description": "Ülke — varsayılan: \"Türkiye\""
+            },
+            "zipCode": {
+              "type": "string",
+              "description": "Posta kodu — varsayılan: \"00000\""
+            },
+            "phone": {
+              "type": "string",
+              "description": "Telefon"
+            },
+            "email": {
+              "type": "string",
+              "description": "E-posta"
+            },
+            "website": {
+              "type": "string",
+              "description": "Web sitesi"
+            },
+            "identifications": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/SimplePartyIdentification"
+              },
+              "description": "Ek taraf kimlik tanımlamaları (ör: MERSISNO, TICARETSICILNO)"
+            },
+            "alias": {
+              "type": "string",
+              "description": "e-Fatura posta kutusu etiketi (ör: \"urn:mail:defaultpk@firma.com.tr\").\n\n⚠️ **Bu alan üretilen UBL-TR Invoice XML'ine YAZILMAZ — bilerek.**\n\nEtiket, faturanın kendisine değil **zarfa** (GİB e-Fatura Paketi SBDH: `<sender identifier=\"...\" alias=\"urn:mail:...\"/>` / `<receiver identifier=\"...\" alias=\"...\"/>`) aittir. GİB UBL-TR 1.2.1 `PartyType`'ında etiket için tanımlı bir eleman yoktur; `cbc:EndpointID` şemada bulunsa da UBL-TR kılavuzunda bu amaçla kullanılmaz, dolayısıyla oraya yazmak standart dışı olurdu. e-Arşiv faturalarında etiket kavramı hiç yoktur.\n\nZarf üretimi kütüphanenin sorumluluk sınırının dışındadır (aynı sınır UBLExtensions/imza için de geçerlidir — bkz. B-101). Etiketi entegratöre gönderirken zarf tarafında siz taşımalısınız; alan burada yalnızca çağıranın veri modelini tek yerde tutabilmesi için durur (B-102 denetimi)."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Belgeyi DÜZENLEYEN — tüccar/alıcı (`cac:AccountingSupplierParty`). İsteğe bağlı: verilmeyen alanlar firmanın varsayılan göndericisinden tamamlanır; vergi numarası verilirse firmanınkiyle aynı olmalı."
+        },
+        "producer": {
+          "$ref": "#/definitions/SimplePartyInput",
+          "description": "MÜSTAHSİL — malı satan çiftçi (`cac:AccountingCustomerParty`)."
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SimpleProducerReceiptLineInput"
+          },
+          "description": "Kalemler."
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Belge notları."
+        },
+        "incomeTaxWithholdingPercent": {
+          "type": "number",
+          "description": "Belge seviyesi gelir vergisi stopajı oranı (%) — kalem oranı önceliklidir."
+        },
+        "pastureFundPercent": {
+          "type": "number",
+          "description": "Belge seviyesi Mera Fonu oranı (%) — kalem oranı önceliklidir."
+        },
+        "exchangeRegistrationFeePercent": {
+          "type": "number",
+          "description": "Belge seviyesi borsa tescil ücreti oranı (%) — kalem oranı önceliklidir."
+        },
+        "socialSecurityPremiumPercent": {
+          "type": "number",
+          "description": "Belge seviyesi SGK prim kesintisi oranı (%) — kalem oranı önceliklidir."
+        },
+        "sendMethod": {
+          "$ref": "#/definitions/ProducerReceiptSendMethod",
+          "description": "Gönderim şekli — rapor eşlemesinde `gonderimSekli` alanını besler. Verilirse `DocumentTypeCode=EXT_SEND_METHOD` taşıyan bir `cac:AdditionalDocumentReference` yazılır (prod deseni)."
+        }
+      },
+      "required": [
+        "producer",
+        "lines",
+        "uuid"
+      ],
+      "additionalProperties": false,
+      "description": "e-MM belgesi (basit)."
+    },
+    "SimplePartyInput": {
+      "type": "object",
+      "properties": {
+        "taxNumber": {
+          "type": "string",
+          "description": "Vergi kimlik numarası (10 hane VKN veya 11 hane TCKN) — zorunlu"
+        },
+        "name": {
+          "type": "string",
+          "description": "Firma adı veya kişi adı soyadı — zorunlu"
+        },
+        "taxOffice": {
+          "type": "string",
+          "description": "Vergi dairesi — VKN için zorunlu, TCKN için opsiyonel"
+        },
+        "address": {
+          "type": "string",
+          "description": "Adres — zorunlu"
+        },
+        "district": {
+          "type": "string",
+          "description": "İlçe — zorunlu"
+        },
+        "city": {
+          "type": "string",
+          "description": "İl — zorunlu"
+        },
+        "country": {
+          "type": "string",
+          "description": "Ülke — varsayılan: \"Türkiye\""
+        },
+        "zipCode": {
+          "type": "string",
+          "description": "Posta kodu — varsayılan: \"00000\""
+        },
+        "phone": {
+          "type": "string",
+          "description": "Telefon"
+        },
+        "email": {
+          "type": "string",
+          "description": "E-posta"
+        },
+        "website": {
+          "type": "string",
+          "description": "Web sitesi"
+        },
+        "identifications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SimplePartyIdentification"
+          },
+          "description": "Ek taraf kimlik tanımlamaları (ör: MERSISNO, TICARETSICILNO)"
+        },
+        "alias": {
+          "type": "string",
+          "description": "e-Fatura posta kutusu etiketi (ör: \"urn:mail:defaultpk@firma.com.tr\").\n\n⚠️ **Bu alan üretilen UBL-TR Invoice XML'ine YAZILMAZ — bilerek.**\n\nEtiket, faturanın kendisine değil **zarfa** (GİB e-Fatura Paketi SBDH: `<sender identifier=\"...\" alias=\"urn:mail:...\"/>` / `<receiver identifier=\"...\" alias=\"...\"/>`) aittir. GİB UBL-TR 1.2.1 `PartyType`'ında etiket için tanımlı bir eleman yoktur; `cbc:EndpointID` şemada bulunsa da UBL-TR kılavuzunda bu amaçla kullanılmaz, dolayısıyla oraya yazmak standart dışı olurdu. e-Arşiv faturalarında etiket kavramı hiç yoktur.\n\nZarf üretimi kütüphanenin sorumluluk sınırının dışındadır (aynı sınır UBLExtensions/imza için de geçerlidir — bkz. B-101). Etiketi entegratöre gönderirken zarf tarafında siz taşımalısınız; alan burada yalnızca çağıranın veri modelini tek yerde tutabilmesi için durur (B-102 denetimi)."
+        }
+      },
+      "required": [
+        "taxNumber",
+        "name",
+        "address",
+        "district",
+        "city"
+      ],
+      "additionalProperties": false,
+      "description": "Taraf (gönderici/alıcı) basit girişi"
+    },
+    "SimplePartyIdentification": {
+      "type": "object",
+      "properties": {
+        "schemeId": {
+          "type": "string",
+          "description": "Tanımlama şema tipi (ör: \"MERSISNO\", \"TICARETSICILNO\", \"HIZMETNO\", \"MUSTERINO\", \"TESISATNO\")"
+        },
+        "value": {
+          "type": "string",
+          "description": "Tanımlama değeri"
+        }
+      },
+      "required": [
+        "schemeId",
+        "value"
+      ],
+      "additionalProperties": false,
+      "description": "Ek taraf kimlik tanımlama"
+    },
+    "SimpleProducerReceiptLineInput": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Ürün adı — zorunlu."
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Miktar — zorunlu."
+        },
+        "price": {
+          "type": "number",
+          "description": "Birim fiyat — zorunlu."
+        },
+        "unitCode": {
+          "type": "string",
+          "description": "Birim kodu (Türkçe ad ya da UBL kodu: \"Kilogram\" / \"KGM\") — varsayılan \"Adet\".\n\n⚠️ Zirai ürünlerde birim genellikle KİLOGRAMDIR; varsayılan \"Adet\" bilinçli olarak fatura ile AYNI bırakıldı (ortak `resolveUnitCode` yolu), çünkü e-MM meyve-sebze dışında canlı hayvan, süt ve kozalak gibi kalemler de taşır ve kütüphane ürün türünden birim TAHMİN ETMEZ."
+        },
+        "incomeTaxWithholdingPercent": {
+          "type": "number",
+          "description": "Gelir vergisi stopajı oranı (%) — `TaxSubtotal[0003]`.\n\n🔴 ORAN SABİT DEĞİLDİR, KULLANICIDAN ALINIR. GVK 94/11 oranı ürün türüne (ve borsada tescil edilip edilmediğine) göre değişir; prod'da hem %2 hem %4 ölçüldü ve Cumhurbaşkanı oranı değiştirebilir. Verilmezse belge seviyesindeki değer, o da yoksa stopaj HİÇ yazılmaz."
+        },
+        "pastureFundPercent": {
+          "type": "number",
+          "description": "Mera Fonu oranı (%) — `TaxSubtotal[9040]`.\n\n4342 sayılı Mera Kanunu kesintisi. Karekod Standardı Kılavuzu V1.2 §2.5 bunu e-MM'in DÖRT kesintisinden biri olarak adıyla sayar (`merafonu`) ve kod GİB kod listesinde VARDIR — `SGK_PRIM`in aksine kaynaklıdır. Verilmezse belge seviyesindeki değer, o da yoksa alt toplam YAZILMAZ."
+        },
+        "exchangeRegistrationFeePercent": {
+          "type": "number",
+          "description": "Borsa tescil ücreti oranı (%) — `TaxSubtotal[8001]`."
+        },
+        "socialSecurityPremiumPercent": {
+          "type": "number",
+          "description": "SGK prim kesintisi oranı (%) — `TaxSubtotal[SGK_PRIM]`. 🔴 Kod GİB listesinde YOK (prod ölçümü) — bkz. `input.ts` başlığı."
+        },
+        "allowancePercent": {
+          "type": "number",
+          "description": "İskonto oranı (%)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Ürün açıklaması — `cac:Item/cbc:Description`."
+        },
+        "note": {
+          "type": "string",
+          "description": "Satır notu — `cac:CreditNoteLine/cbc:Note`."
+        }
+      },
+      "required": [
+        "name",
+        "quantity",
+        "price"
+      ],
+      "additionalProperties": false,
+      "description": "e-MM kalemi (basit)."
+    },
+    "ProducerReceiptSendMethod": {
+      "$ref": "#/definitions/EArchiveSendMethod",
+      "description": "Gönderim şekli — `AdditionalDocumentReference/cbc:DocumentTypeCode=EXT_SEND_METHOD`. Gövde ORTAK (`ubltr/mapping/earsiv-mapping`); e-SMM ile aynı anahtar."
+    },
+    "EArchiveSendMethod": {
+      "type": "string",
+      "enum": [
+        "ELEKTRONIK",
+        "KAGIT"
+      ],
+      "description": "Gönderim şekli — `ELEKTRONIK` (portal/e-posta) ya da `KAGIT` (matbu çıktı)."
+    }
+  }
+}

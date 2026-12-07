@@ -1,0 +1,10 @@
+{
+  "name": "belgeniz",
+  "description": "belgeniz API entegrasyonu için ajan skill paketi: e-Fatura, e-Arşiv, e-İrsaliye, e-SMM, e-MM; webhook ve test ortamı.",
+  "version": "1.20261207.1544",
+  "author": {
+    "name": "Belgeniz"
+  },
+  "license": "MIT",
+  "homepage": "https://docs.belgeniz.com"
+}

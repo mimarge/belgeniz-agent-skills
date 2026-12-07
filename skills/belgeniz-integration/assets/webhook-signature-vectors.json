@@ -1,0 +1,75 @@
+{
+  "algorithm": "HMAC-SHA256",
+  "signedPayload": "<t>.<raw body>",
+  "headers": {
+    "signature": "x-webhook-signature",
+    "timestamp": "x-webhook-timestamp"
+  },
+  "cases": [
+    {
+      "name": "ascii",
+      "note": "Tek sırla imzalanmış ASCII gövde; geçerli.",
+      "secret": "whsec_vec_a",
+      "timestamp": 1764753342,
+      "body": "{\"id\":\"evt_0b7f3c2a-1d4e-5a6b-8c9d-0e1f2a3b4c5d\",\"type\":\"document.received\",\"version\":1,\"createdAt\":\"2025-12-03T09:15:42.000Z\",\"data\":{\"documentId\":\"doc_vec_0001\",\"direction\":\"in\",\"documentNumber\":\"VEC2025000000001\",\"totalAmount\":\"1250.00\",\"currency\":\"TRY\"}}",
+      "header": "t=1764753342,v1=04b51916aea9e15e07f58f5efda8cb02352a44ce2a00a623e9eb34fe27c75a78",
+      "expectValid": true
+    },
+    {
+      "name": "turkish-utf8",
+      "note": "Gövdede ı ş ğ ü ö ç İ € var; HMAC gövdenin UTF-8 baytları üzerinde hesaplanır. Geçerli.",
+      "secret": "whsec_vec_a",
+      "timestamp": 1764753342,
+      "body": "{\"id\":\"evt_5e6f7a8b-9c0d-5e1f-a2b3-c4d5e6f7a8b9\",\"type\":\"document.received\",\"version\":1,\"createdAt\":\"2025-12-03T09:15:42.000Z\",\"data\":{\"documentId\":\"doc_vec_0002\",\"direction\":\"in\",\"senderTitle\":\"Işık Şeker Ğıda Ürün Özel Çay İnşaat\",\"note\":\"Değişiklik: gönüllü çiçek bağışı, tutar 99,90 €\"}}",
+      "header": "t=1764753342,v1=f69373fd18a089632a3e248952001ea48cbac6780c973370c77af9b7c097385a",
+      "expectValid": true
+    },
+    {
+      "name": "rotation-new-secret",
+      "note": "Sır döndürme penceresi: başlıkta iki v1 var (önce yeni sır, sonra önceki sır). Alıcı yeni sırrı kullanır; birinci v1 tutar. Geçerli.",
+      "secret": "whsec_vec_a",
+      "previousSecret": "whsec_vec_b",
+      "timestamp": 1764753342,
+      "body": "{\"id\":\"evt_0b7f3c2a-1d4e-5a6b-8c9d-0e1f2a3b4c5d\",\"type\":\"document.received\",\"version\":1,\"createdAt\":\"2025-12-03T09:15:42.000Z\",\"data\":{\"documentId\":\"doc_vec_0001\",\"direction\":\"in\",\"documentNumber\":\"VEC2025000000001\",\"totalAmount\":\"1250.00\",\"currency\":\"TRY\"}}",
+      "header": "t=1764753342,v1=04b51916aea9e15e07f58f5efda8cb02352a44ce2a00a623e9eb34fe27c75a78,v1=4b6de00ae48fb45c423cff7fbf7e954c327c895a34ccdd004dfe0d26b3903afc",
+      "expectValid": true
+    },
+    {
+      "name": "rotation-old-secret",
+      "note": "Aynı başlık; alıcı henüz önceki sırrı kullanıyor. İkinci v1 tutar; herhangi bir v1 eşleşirse kabul edin. Geçerli.",
+      "secret": "whsec_vec_b",
+      "previousSecret": "whsec_vec_b",
+      "timestamp": 1764753342,
+      "body": "{\"id\":\"evt_0b7f3c2a-1d4e-5a6b-8c9d-0e1f2a3b4c5d\",\"type\":\"document.received\",\"version\":1,\"createdAt\":\"2025-12-03T09:15:42.000Z\",\"data\":{\"documentId\":\"doc_vec_0001\",\"direction\":\"in\",\"documentNumber\":\"VEC2025000000001\",\"totalAmount\":\"1250.00\",\"currency\":\"TRY\"}}",
+      "header": "t=1764753342,v1=04b51916aea9e15e07f58f5efda8cb02352a44ce2a00a623e9eb34fe27c75a78,v1=4b6de00ae48fb45c423cff7fbf7e954c327c895a34ccdd004dfe0d26b3903afc",
+      "expectValid": true
+    },
+    {
+      "name": "tampered-body",
+      "note": "Başlık özgün gövdeden üretildi; gövdede bir karakter değişti. Geçersiz.",
+      "secret": "whsec_vec_a",
+      "timestamp": 1764753342,
+      "body": "{\"id\":\"evt_0b7f3c2a-1d4e-5a6b-8c9d-0e1f2a3b4c5d\",\"type\":\"document.received\",\"version\":1,\"createdAt\":\"2025-12-03T09:15:42.000Z\",\"data\":{\"documentId\":\"doc_vec_0002\",\"direction\":\"in\",\"documentNumber\":\"VEC2025000000001\",\"totalAmount\":\"1250.00\",\"currency\":\"TRY\"}}",
+      "header": "t=1764753342,v1=04b51916aea9e15e07f58f5efda8cb02352a44ce2a00a623e9eb34fe27c75a78",
+      "expectValid": false
+    },
+    {
+      "name": "wrong-secret",
+      "note": "Başlık başka bir sırla imzalandı; alıcının sırrı eşleşmez. Geçersiz.",
+      "secret": "whsec_vec_a",
+      "timestamp": 1764753342,
+      "body": "{\"id\":\"evt_0b7f3c2a-1d4e-5a6b-8c9d-0e1f2a3b4c5d\",\"type\":\"document.received\",\"version\":1,\"createdAt\":\"2025-12-03T09:15:42.000Z\",\"data\":{\"documentId\":\"doc_vec_0001\",\"direction\":\"in\",\"documentNumber\":\"VEC2025000000001\",\"totalAmount\":\"1250.00\",\"currency\":\"TRY\"}}",
+      "header": "t=1764753342,v1=4b6de00ae48fb45c423cff7fbf7e954c327c895a34ccdd004dfe0d26b3903afc",
+      "expectValid": false
+    },
+    {
+      "name": "reserialized-json",
+      "note": "Başlık özgün gövdeden üretildi; gövde aynı JSON'un boşluklu yeniden yazımı. Geçersiz: imzayı ayrıştırılmış nesneyle değil, ham gövdeyle doğrulayın.",
+      "secret": "whsec_vec_a",
+      "timestamp": 1764753342,
+      "body": "{\n  \"id\": \"evt_0b7f3c2a-1d4e-5a6b-8c9d-0e1f2a3b4c5d\",\n  \"type\": \"document.received\",\n  \"version\": 1,\n  \"createdAt\": \"2025-12-03T09:15:42.000Z\",\n  \"data\": {\n    \"documentId\": \"doc_vec_0001\",\n    \"direction\": \"in\",\n    \"documentNumber\": \"VEC2025000000001\",\n    \"totalAmount\": \"1250.00\",\n    \"currency\": \"TRY\"\n  }\n}",
+      "header": "t=1764753342,v1=04b51916aea9e15e07f58f5efda8cb02352a44ce2a00a623e9eb34fe27c75a78",
+      "expectValid": false
+    }
+  ]
+}

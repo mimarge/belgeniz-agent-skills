@@ -1,0 +1,16 @@
+{
+  "generatedAt": "2026-12-07T15:56:01.369Z",
+  "version": "1.20261207.1544",
+  "specSha256": {
+    "test": "50e85db842fe2d7a205604005ab58e9601584e09e7f3e7a66e78e80103fefad0",
+    "live": "85a725c3516a3043c3f4b376349d20a06b7fe01694e6370c43340d1fd958733f"
+  },
+  "counts": {
+    "operations": 275,
+    "testOnly": 0,
+    "errors": 420,
+    "events": 122,
+    "permissions": 72,
+    "guides": 14
+  }
+}
